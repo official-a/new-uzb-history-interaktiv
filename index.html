@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>История Узбекистана Quiz</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0b3c5d, #00a8cc);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* APP CONTAINER */
+.app {
+  width: 100%;
+  max-width: 420px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(15px);
+}
+
+/* HEADER */
+.header {
+  padding: 15px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+/* STATS */
+.stats {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 15px;
+  font-size: 14px;
+}
+
+/* PROGRESS BAR */
+.progress {
+  height: 5px;
+  background: rgba(255,255,255,0.2);
+  margin: 10px 15px;
+  border-radius: 10px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #00ffcc;
+  transition: 0.3s;
+}
+
+/* QUIZ AREA */
+.quiz {
+  flex: 1;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.question {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+/* ANSWERS */
+.answers button {
+  width: 100%;
+  padding: 14px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.answers button:hover {
+  transform: scale(1.02);
+}
+
+.correct { background: #4caf50; color: white; }
+.wrong { background: #f44336; color: white; }
+
+/* NEXT BUTTON */
+.next {
+  margin-top: 10px;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #00ffcc;
+  font-weight: bold;
+  display: none;
+  cursor: pointer;
+}
+
+/* RESULT SCREEN */
+.result {
+  text-align: center;
+  padding: 20px;
+}
+
+/* MOBILE OPT */
+@media (max-width: 480px) {
+  .question { font-size: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="header">🧠 История Узбекистана</div>
+
+  <div class="stats">
+    <span id="xp">XP: 0</span>
+    <span id="level">📘 Новичок</span>
+    <span id="timer">⏱️ 15</span>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <div class="quiz" id="quiz">
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <button class="next" id="nextBtn">Далее</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Что является предметом науки «Новейшая история Узбекистана»?",
+    a: [
+      "История древнего мира",
+      "История независимого Узбекистана",
+      "История Европы",
+      "Экономика"
+    ],
+    correct: 1
+  },
+  {
+    q: "Когда Узбекистан стал независимым?",
+    a: ["1989", "1991", "2001", "1975"],
+    correct: 1
+  },
+  {
+    q: "Главная цель науки?",
+    a: [
+      "Развлечение",
+      "Формирование исторического сознания",
+      "Игры",
+      "Спорт"
+    ],
+    correct: 1
+  },
+  {
+    q: "Что означает объективность?",
+    a: [
+      "Игнор фактов",
+      "Беспристрастный анализ",
+      "Субъективность",
+      "Фантазия"
+    ],
+    correct: 1
+  },
+  {
+    q: "Метод изучения истории?",
+    a: [
+      "Игровой",
+      "Историко-сравнительный",
+      "Музыкальный",
+      "Случайный"
+    ],
+    correct: 1
+  },
+   {
+    q: "Что является предметом науки «Новейшая история Узбекистана»?",
+    a: [
+      "История древнего мира",
+      "История независимого Узбекистана и современных процессов",
+      "История Европы",
+      "Экономика Азии"
+    ],
+    correct: 1
+  },
+  {
+    q: "Какие временные рамки охватывает новейшая история Узбекистана?",
+    a: [
+      "С древности до XIX века",
+      "Только XX век",
+      "Период после обретения независимости в 1991 году",
+      "Средние века"
+    ],
+    correct: 2
+  },
+  {
+    q: "Главная цель изучения новейшей истории Узбекистана:",
+    a: [
+      "Развлечение студентов",
+      "Формирование исторического сознания и патриотизма",
+      "Изучение иностранных языков",
+      "Развитие спорта"
+    ],
+    correct: 1
+  },
+  {
+    q: "Какая из задач науки является ключевой?",
+    a: [
+      "Создание художественных фильмов",
+      "Объективный анализ исторических процессов",
+      "Развлечение общества",
+      "Игровая деятельность"
+    ],
+    correct: 1
+  },
+  {
+    q: "Что означает принцип объективности в исторической науке?",
+    a: [
+      "Игнорирование фактов",
+      "Оценка событий без учета источников",
+      "Беспристрастное изучение фактов на основе источников",
+      "Использование только одного мнения"
+    ],
+    correct: 2
+  },
+  {
+    q: "Какие методы используются в изучении новейшей истории?",
+    a: [
+      "Только художественный анализ",
+      "Историко-сравнительный и системный подход",
+      "Игровые методы",
+      "Математические формулы"
+    ],
+    correct: 1
+  },
+  {
+    q: "Что входит в задачи науки?",
+    a: [
+      "Изучение и анализ исторических источников",
+      "Создание игр",
+      "Разработка приложений",
+      "Музыкальное искусство"
+    ],
+    correct: 0
+  },
+  {
+    q: "Почему важно изучение новейшей истории Узбекистана?",
+    a: [
+      "Для развлечения",
+      "Для формирования гражданской позиции и понимания реформ",
+      "Для игр",
+      "Для отдыха"
+    ],
+    correct: 1
+  },
+  {
+    q: "Какой подход позволяет изучать историю как целостную систему?",
+    a: [
+      "Случайный подход",
+      "Системный подход",
+      "Игровой подход",
+      "Интуитивный подход"
+    ],
+    correct: 1
+  },
+  {
+    q: "Что является важнейшим источником изучения новейшей истории?",
+    a: [
+      "Слухи",
+      "Исторические документы и архивные материалы",
+      "Игры",
+      "Фильмы"
+    ],
+    correct: 1
+  }
+];
+
+let current = 0;
+let xp = 0;
+let streak = 0;
+let timeLeft = 15;
+let timer;
+let answered = false;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const xpEl = document.getElementById("xp");
+const levelEl = document.getElementById("level");
+const timerEl = document.getElementById("timer");
+const progressEl = document.getElementById("progress");
+const nextBtn = document.getElementById("nextBtn");
+
+function getLevel() {
+  if (xp >= 80) return "👑 Эксперт";
+  if (xp >= 40) return "🎓 Историк";
+  if (xp >= 20) return "🧠 Исследователь";
+  return "📘 Новичок";
+}
+
+function updateUI() {
+  xpEl.innerText = "XP: " + xp;
+  levelEl.innerText = getLevel();
+}
+
+function loadQuestion() {
+  clearInterval(timer);
+  answered = false;
+  timeLeft = 15;
+
+  timerEl.innerText = "⏱️ " + timeLeft;
+
+  timer = setInterval(() => {
+    timeLeft--;
+    timerEl.innerText = "⏱️ " + timeLeft;
+
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      lockAnswers();
+      nextBtn.style.display = "block";
+    }
+  }, 1000);
+
+  let q = questions[current];
+  questionEl.innerText = q.q;
+
+  answersEl.innerHTML = "";
+
+  q.a.forEach((text, i) => {
+    let btn = document.createElement("button");
+    btn.innerText = text;
+
+    btn.onclick = () => {
+      if (answered) return;
+      answered = true;
+      selectAnswer(btn, i);
+    };
+
+    answersEl.appendChild(btn);
+  });
+
+  nextBtn.style.display = "none";
+  updateProgress();
+}
+
+function selectAnswer(btn, index) {
+  clearInterval(timer);
+
+  let correct = questions[current].correct;
+  let buttons = document.querySelectorAll(".answers button");
+
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add("correct");
+    if (i === index && i !== correct) b.classList.add("wrong");
+  });
+
+  if (index === correct) {
+    xp += 10;
+    if (timeLeft > 10) xp += 5;
+
+    streak++;
+    if (streak === 3) xp += 15;
+  } else {
+    streak = 0;
+  }
+
+  updateUI();
+  nextBtn.style.display = "block";
+}
+
+function lockAnswers() {
+  let correct = questions[current].correct;
+  let buttons = document.querySelectorAll(".answers button");
+
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add("correct");
+  });
+}
+
+nextBtn.onclick = () => {
+  current++;
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+};
+
+function updateProgress() {
+  let percent = (current / questions.length) * 100;
+  progressEl.style.width = percent + "%";
+}
+
+function showResult() {
+  document.getElementById("quiz").innerHTML = `
+    <div class="result">
+      <h2>🎉 Результат</h2>
+      <p>XP: ${xp}</p>
+      <p>Уровень: ${getLevel()}</p>
+      <p>🔥 Серия: ${streak}</p>
+      <button onclick="location.reload()">Играть снова</button>
+    </div>
+  `;
+}
+
+updateUI();
+loadQuestion();
+</script>
+
+</body>
+</html>
